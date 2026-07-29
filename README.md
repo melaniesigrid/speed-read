@@ -71,6 +71,25 @@ The engine is intentionally headless and portable so the same tokenizer, anchor
 logic, and scheduler can later back a mobile app. See
 [packages/core/README.md](packages/core/README.md) for the API and design notes.
 
+## Project roadmap
+
+This project is growing into a mobile-first RSVP reader with research-backed
+defaults, a responsive web UI, and a clean production build deployed from the
+`gh-pages` branch.
+
+- `TODO.md`: active work list and planned features.
+- `RESEARCH.md`: design and reading science notes.
+- `packages/web`: current mobile-first web reader.
+
+## Research and design
+
+This app is built from a practical design perspective:
+
+- RSVP as a focused reading mode, not a magical speed-reading solution.
+- ORP anchoring that highlights the optimal recognition point without relying
+  on colour alone.
+- Mobile-first controls and accessible fallback views for reduced-motion users.
+
 ## Honest framing (please read)
 
 This is built to be useful **and** truthful about its limits:

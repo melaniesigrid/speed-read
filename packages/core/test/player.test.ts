@@ -39,7 +39,11 @@ describe("RsvpPlayer", () => {
   });
 
   it("starts idle at index 0", () => {
-    expect(player.getState()).toMatchObject({ status: "idle", index: 0, total: 3 });
+    expect(player.getState()).toMatchObject({
+      status: "idle",
+      index: 0,
+      total: 3,
+    });
     expect(player.getCurrentToken()?.text).toBe("alfa");
   });
 
@@ -108,6 +112,39 @@ describe("RsvpPlayer", () => {
     expect(player.getState().index).toBe(2);
   });
 
+  it("updates the timing options while preserving current index", () => {
+    player.play();
+    now = 250;
+    ticker.fire();
+    expect(player.getState().index).toBe(1);
+
+    player.setTimingOptions({
+      clausePauseFactor: 2.0,
+      sentencePauseFactor: 2.5,
+      longWordFactor: 0.1,
+    });
+    expect(player.getState().index).toBe(1);
+
+    now = 300;
+    ticker.fire();
+    expect(player.getState().index).toBe(1);
+  });
+
+  it("reports elapsed reading time correctly", () => {
+    player.play();
+    now = 250;
+    ticker.fire();
+    expect(player.getElapsedTime()).toBe(250);
+
+    now = 450;
+    ticker.fire();
+    expect(player.getElapsedTime()).toBe(450);
+
+    player.pause();
+    now = 1000;
+    expect(player.getElapsedTime()).toBe(450);
+  });
+
   it("seekTo and rewind move to exact token positions", () => {
     player.seekTo(2);
     expect(player.getResumePoint()).toEqual({ index: 2 });
@@ -130,7 +167,11 @@ describe("RsvpPlayer", () => {
   });
 
   it("does nothing on an empty stream", () => {
-    const empty = new RsvpPlayer(tokenize(""), { timing: { wpm: 300 }, clock, ticker });
+    const empty = new RsvpPlayer(tokenize(""), {
+      timing: { wpm: 300 },
+      clock,
+      ticker,
+    });
     empty.play();
     expect(empty.getState().status).toBe("idle");
     expect(empty.getCurrentToken()).toBeUndefined();

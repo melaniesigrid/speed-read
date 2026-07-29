@@ -24,7 +24,9 @@ export function SourcePanel({ onLoad }: SourcePanelProps) {
       if (!text.trim()) throw new Error("That file produced no readable text.");
       onLoad(text, title);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not read that file.");
+      setError(
+        err instanceof Error ? err.message : "Could not read that file.",
+      );
     } finally {
       setBusy(false);
     }
@@ -60,7 +62,7 @@ export function SourcePanel({ onLoad }: SourcePanelProps) {
             onChange={(e) => setPasted(e.target.value)}
             aria-label="Text to read"
           />
-          <div className="controls">
+          <div className="controls controls--stacked">
             <button
               className="btn btn--primary"
               disabled={!pasted.trim()}
@@ -69,8 +71,8 @@ export function SourcePanel({ onLoad }: SourcePanelProps) {
               Load text
             </button>
             <span className="kbd-hint">
-              Once loaded: <kbd>Space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> seek ·{" "}
-              <kbd>↑</kbd>/<kbd>↓</kbd> speed
+              Once loaded: <kbd>Space</kbd> play/pause · <kbd>←</kbd>/
+              <kbd>→</kbd> seek · <kbd>↑</kbd>/<kbd>↓</kbd> speed
             </span>
           </div>
         </>
@@ -94,6 +96,7 @@ export function SourcePanel({ onLoad }: SourcePanelProps) {
             const file = e.dataTransfer.files[0];
             if (file) void handleFile(file);
           }}
+          aria-describedby="upload-instructions"
         >
           <input
             ref={inputRef}
@@ -111,7 +114,9 @@ export function SourcePanel({ onLoad }: SourcePanelProps) {
             <span>
               <strong>Drop a file here</strong> or click to browse
               <br />
-              <span className="note">.txt · .md · .pdf · .epub — parsed on your device</span>
+              <span id="upload-instructions" className="note">
+                .txt · .md · .pdf · .epub — parsed on your device
+              </span>
             </span>
           )}
         </div>
