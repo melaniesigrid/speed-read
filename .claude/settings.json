@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm -v)",
+      "Bash(nohup npx vite preview --port 4317)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:4317/)"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "rsvp-reader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RSVP speed-reader: a framework-agnostic core plus a web reader (mobile to follow).",
+  "workspaces": [
+    "packages/core",
+    "packages/web"
+  ],
+  "scripts": {
+    "build:core": "npm run build -w @rsvp/core",
+    "dev": "npm run build:core && npm run dev -w @rsvp/web",
+    "build": "npm run build:core && npm run build -w @rsvp/web",
+    "preview": "npm run preview -w @rsvp/web",
+    "test": "npm run test -w @rsvp/core",
+    "typecheck": "npm run typecheck -w @rsvp/core && npm run typecheck -w @rsvp/web"
+  }
+}
