@@ -145,12 +145,31 @@ export class RsvpPlayer {
     this.emit();
   }
 
+  setTimingOptions(options: Omit<TimingOptions, "wpm">): void {
+    this.timing = { ...this.timing, ...options };
+    this.schedule = buildSchedule(this.stream.tokens, this.timing);
+    this.elapsedAtAnchor = this.index > 0 ? this.schedule[this.index - 1] : 0;
+    this.anchorTimestamp = this.clock();
+    this.emit();
+  }
+
+  getTotalTime(): number {
+    return this.schedule[this.schedule.length - 1] ?? 0;
+  }
+
+  getElapsedTime(): number {
+    const extra =
+      this.status === "playing" ? this.clock() - this.anchorTimestamp : 0;
+    return Math.max(0, this.elapsedAtAnchor + extra);
+  }
+
   // --- internals -------------------------------------------------------------
 
   /** Public for unit testing with a manual ticker; harmless to call directly. */
   tick(): void {
     if (this.status !== "playing") return;
-    const elapsed = this.elapsedAtAnchor + (this.clock() - this.anchorTimestamp);
+    const elapsed =
+      this.elapsedAtAnchor + (this.clock() - this.anchorTimestamp);
     const idx = indexAtElapsed(this.schedule, elapsed);
 
     if (idx >= this.stream.tokens.length) {

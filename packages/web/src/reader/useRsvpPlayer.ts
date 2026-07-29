@@ -4,6 +4,7 @@ import {
   createRafTicker,
   type PlayerState,
   type TokenStream,
+  type TimingOptions,
 } from "@rsvp/core";
 
 export interface RsvpController {
@@ -14,12 +15,20 @@ export interface RsvpController {
   rewind: (count?: number) => void;
   restart: () => void;
   seekTo: (index: number) => void;
+  setTimingOptions: (options: Omit<TimingOptions, "wpm">) => void;
+  getTotalTimeMs: () => number;
+  getElapsedTimeMs: () => number;
   /** Manual single-word steps — used in the reduced-motion / no-auto-advance mode. */
   stepNext: () => void;
   stepPrev: () => void;
 }
 
-const idle = (wpm: number): PlayerState => ({ status: "idle", index: 0, wpm, total: 0 });
+const idle = (wpm: number): PlayerState => ({
+  status: "idle",
+  index: 0,
+  wpm,
+  total: 0,
+});
 
 /**
  * Owns an RsvpPlayer instance for the given token stream and mirrors its state
@@ -29,7 +38,8 @@ const idle = (wpm: number): PlayerState => ({ status: "idle", index: 0, wpm, tot
 export function useRsvpPlayer(
   stream: TokenStream | null,
   wpm: number,
-  startIndex = 0
+  startIndex = 0,
+  timingOptions: Omit<TimingOptions, "wpm"> = {},
 ): RsvpController {
   const playerRef = useRef<RsvpPlayer | null>(null);
   const [state, setState] = useState<PlayerState>(() => idle(wpm));
@@ -46,7 +56,7 @@ export function useRsvpPlayer(
       return;
     }
     const player = new RsvpPlayer(stream, {
-      timing: { wpm: Math.max(1, wpm) },
+      timing: { wpm: Math.max(1, wpm), ...timingOptions },
       ticker: createRafTicker(),
     });
     if (startIndexRef.current > 0) player.seekTo(startIndexRef.current);
@@ -66,12 +76,37 @@ export function useRsvpPlayer(
     if (wpm > 0) playerRef.current?.setWpm(wpm);
   }, [wpm]);
 
+  useEffect(() => {
+    if (stream && stream.tokens.length > 0) {
+      playerRef.current?.setTimingOptions(timingOptions);
+    }
+  }, [timingOptions, stream]);
+
   const play = useCallback(() => playerRef.current?.play(), []);
   const pause = useCallback(() => playerRef.current?.pause(), []);
   const toggle = useCallback(() => playerRef.current?.toggle(), []);
-  const rewind = useCallback((count?: number) => playerRef.current?.rewind(count), []);
+  const rewind = useCallback(
+    (count?: number) => playerRef.current?.rewind(count),
+    [],
+  );
   const restart = useCallback(() => playerRef.current?.restart(), []);
-  const seekTo = useCallback((index: number) => playerRef.current?.seekTo(index), []);
+  const seekTo = useCallback(
+    (index: number) => playerRef.current?.seekTo(index),
+    [],
+  );
+  const setTimingOptions = useCallback(
+    (options: Omit<TimingOptions, "wpm">) =>
+      playerRef.current?.setTimingOptions(options),
+    [],
+  );
+  const getTotalTimeMs = useCallback(
+    () => playerRef.current?.getTotalTime() ?? 0,
+    [],
+  );
+  const getElapsedTimeMs = useCallback(
+    () => playerRef.current?.getElapsedTime() ?? 0,
+    [],
+  );
   const stepNext = useCallback(() => {
     const p = playerRef.current;
     if (p) p.seekTo(p.getState().index + 1);
@@ -81,5 +116,18 @@ export function useRsvpPlayer(
     if (p) p.seekTo(p.getState().index - 1);
   }, []);
 
-  return { state, play, pause, toggle, rewind, restart, seekTo, stepNext, stepPrev };
+  return {
+    state,
+    play,
+    pause,
+    toggle,
+    rewind,
+    restart,
+    seekTo,
+    setTimingOptions,
+    getTotalTimeMs,
+    getElapsedTimeMs,
+    stepNext,
+    stepPrev,
+  };
 }

@@ -72,11 +72,23 @@ body {
   letter-spacing: -0.01em;
   margin: 0;
 }
-.app__subtitle {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--text-faint);
+.app__eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
 }
+
+.app__subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-faint);
+  max-width: 34rem;
+  line-height: 1.55;
+}
+
 .app__doc {
   font-size: 13px;
   color: var(--text-dim);
@@ -85,6 +97,12 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.app__content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 /* --- Reader stage ------------------------------------------------------ */
@@ -173,43 +191,74 @@ body {
   align-items: center;
   gap: 12px;
 }
+.controls--stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
 .controls__group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 .spacer {
   flex: 1;
+  min-width: 0;
+}
+
+.timing-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.btn--preset {
+  min-width: auto;
+  padding: 11px 15px;
+  font-size: 13px;
+}
+
+.progress-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
 }
 
 button.btn {
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--text);
   background: var(--bg-raised);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 9px 14px;
+  border-radius: 14px;
+  padding: 14px 18px;
   cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease;
+  transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+  min-height: 48px;
+  touch-action: manipulation;
 }
 button.btn:hover {
-  border-color: #3a3a46;
+  border-color: #5a5a68;
+  transform: translateY(-1px);
 }
 button.btn:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 button.btn:disabled {
-  opacity: 0.4;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 button.btn--primary {
   background: var(--accent);
   border-color: var(--accent);
   color: #1a1205;
-  font-weight: 650;
-  min-width: 104px;
+  font-weight: 700;
+  min-width: 110px;
 }
 button.btn--primary:hover {
   background: #ffb53a;
@@ -243,21 +292,27 @@ button.btn--primary:hover {
 }
 .source__tabs {
   display: flex;
-  gap: 6px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 .tab {
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   background: none;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   color: var(--text-dim);
-  padding: 6px 12px;
-  border-radius: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
   cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.tab:hover,
+.tab:focus-visible {
+  color: var(--text);
 }
 .tab[aria-selected="true"] {
   background: var(--bg-raised);
-  border-color: var(--border);
+  border-color: var(--accent);
   color: var(--text);
 }
 
@@ -285,8 +340,14 @@ textarea.paste:focus-visible {
   padding: 36px 20px;
   text-align: center;
   color: var(--text-dim);
-  transition: border-color 120ms ease, background 120ms ease;
+  transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
   cursor: pointer;
+}
+.drop:hover,
+.drop:focus-visible {
+  border-color: var(--accent);
+  background: rgba(245, 166, 35, 0.08);
+  transform: translateY(-1px);
 }
 .drop--over {
   border-color: var(--accent);
@@ -303,6 +364,10 @@ textarea.paste:focus-visible {
   font-size: 12.5px;
   color: var(--text-faint);
   line-height: 1.6;
+}
+.note--footer {
+  margin-top: 0;
+  opacity: 0.9;
 }
 .note--error {
   color: var(--danger);
@@ -366,6 +431,74 @@ textarea.paste:focus-visible {
   padding: 1px 6px;
   font-size: 11px;
   color: var(--text-dim);
+}
+
+@media (max-width: 680px) {
+  .app {
+    padding: 22px 16px 40px;
+    gap: 20px;
+  }
+
+  .app__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .app__doc {
+    max-width: 100%;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .reader {
+    height: 240px;
+    font-size: clamp(32px, 12vw, 48px);
+  }
+
+  .scrubber {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .wpm input[type="range"] {
+    width: 100%;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .controls .btn,
+  .controls .btn--primary {
+    width: 100%;
+  }
+
+  .source__tabs {
+    flex-wrap: wrap;
+  }
+
+  .app__header {
+    align-items: flex-start;
+  }
+
+  .app__doc {
+    text-align: left;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .drop {
+    padding: 30px 16px;
+  }
+
+  textarea.paste {
+    min-height: 200px;
+  }
+
+  .static-view {
+    max-height: 240px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

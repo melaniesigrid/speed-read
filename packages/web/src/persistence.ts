@@ -12,6 +12,8 @@ export interface SavedSession {
   /** Token-exact resume position from RsvpPlayer.getResumePoint(). */
   index: number;
   wpm: number;
+  timingPreset?: string;
+  manualOverride?: boolean | null;
   updatedAt: number;
 }
 
@@ -22,12 +24,21 @@ export function loadSession(): SavedSession | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<SavedSession>;
-    if (typeof parsed.text !== "string" || typeof parsed.index !== "number") return null;
+    if (typeof parsed.text !== "string" || typeof parsed.index !== "number")
+      return null;
     return {
       title: parsed.title ?? "Untitled",
       text: parsed.text,
       index: parsed.index,
       wpm: typeof parsed.wpm === "number" ? parsed.wpm : 320,
+      timingPreset:
+        typeof parsed.timingPreset === "string"
+          ? parsed.timingPreset
+          : undefined,
+      manualOverride:
+        typeof parsed.manualOverride === "boolean"
+          ? parsed.manualOverride
+          : null,
       updatedAt: parsed.updatedAt ?? 0,
     };
   } catch {
